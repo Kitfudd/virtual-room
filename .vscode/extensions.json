@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "EditorConfig.EditorConfig",
+    "raczzalan.webgl-glsl-editor",
+    "unifiedjs.vscode-mdx",
+    "vitest.explorer",
+    "ms-playwright.playwright",
+    "GitHub.vscode-pull-request-github",
+    "github.vscode-github-actions",
+    "cesium.gltf-vscode",
+    "JacquesLucke.blender-development"
+  ]
+}
