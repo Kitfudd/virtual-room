@@ -1,9 +1,13 @@
 import type { Route } from "./+types/home";
 
-export function meta({}: Route.MetaArgs) {
+export function meta(): Route.MetaDescriptors {
   return [
     { title: "Kitfud" },
-    { name: "description", content: "My personal website, built as an interactive isometric 3D room." },
+    {
+      name: "description",
+      content:
+        "My personal website, built as an interactive isometric 3D room.",
+    },
   ];
 }
 

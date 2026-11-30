@@ -100,7 +100,7 @@ gh auth refresh -s project   # lets the CLI manage the GitHub Project board
 | glTF Tools | `cesium.gltf-vscode` | Inspect and preview GLB files |
 | Blender Development | `JacquesLucke.blender-development` | Run and debug Blender Python scripts (from Phase 3) |
 
-The project's `.vscode/settings.json` and `.vscode/extensions.json` files will cause VS Code to prompts for these extensions automatically.
+The project's `.vscode/extensions.json` makes VS Code prompt for these extensions, and `.vscode/settings.json` turns on Prettier formatting and ESLint fixes on save.
 
 ### 6. Blender 5.2 LTS
 

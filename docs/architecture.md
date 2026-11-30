@@ -55,7 +55,7 @@ flowchart TD
 - Only `scene/` and `shaders/` import `three` or `@react-three/*` to keep three.js out of every content page's bundle (under 120 KB of JS) and to keep renderer code in one place for the WebGPU port ([ADR 0004](adr/0004-webgl-first-webgpu-later.md)).
 - `scene/` and `shaders/` are only reached through `React.lazy`.
 - `content/`, `store/` and `shaders/` import nothing else from `app/` so that they can remain independently testable.
-- ESLint enforces the first rule with `no-restricted-imports` (will be set up in the lint tooling issue).
+- ESLint enforces the first rule with `no-restricted-imports`, type-only imports included. It doesn't catch a dynamic `import("three")`.
 
 ## Routes
 
@@ -183,3 +183,7 @@ CI runs each of the below tests on every pull request.
 | Visual regression | Playwright screenshots | The canvas at fixed camera states, modes and weather; content pages in both themes | Every PR, from Phase 1 |
 | Assets | Budget validator | Names, UV maps, triangles, texture sizes and file size against the [budgets](art/asset-guidelines.md#budgets) | When the asset job builds |
 | Performance | Lighthouse CI | Content-page JavaScript under 120 KB, LCP and the mobile score from the [requirements](product/requirements.md#non-functional-requirements) | Every PR, from Phase 2 |
+
+- Playwright tests the prerendered production build: `npm run test:e2e` builds, then serves `build/client` with `vite preview`, never the dev server.
+- The smoke test visits every path in `e2e/routes.ts` in both color schemes, so a new route only needs adding there.
+- Vitest has its own `vitest.config.ts` without the React Router plugin.

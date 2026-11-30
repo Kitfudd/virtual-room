@@ -33,9 +33,20 @@ The primary entry point for all documentation can be found at [`docs/README.md`]
 Prepare the machine with [`docs/setup.md`](docs/setup.md) (Node 26 and npm 11 through fnm), then:
 
 ```powershell
-npm ci          # installs based on package-lock.json specification
-npm run dev     # development server at http://localhost:5173
-npm run build
+npm ci                            # installs based on package-lock.json specification
+npx playwright install chromium   # one time: the browser for end-to-end tests
+npm run dev                       # development server at http://localhost:5173
+npm run build                     # build and prerender to build/client
+```
+
+Checks to run before opening a pull request:
+
+```powershell
+npm run lint           # ESLint
+npm run format:check   # Prettier (npm run format fixes)
+npm run typecheck      # TypeScript
+npm test               # Vitest unit tests
+npm run test:e2e       # builds, then runs Playwright against build/client
 ```
 
 ## Repository layout
