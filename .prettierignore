@@ -1,0 +1,8 @@
+# Markdown and MDX are written by hand; Prettier 3 also only understands MDX 1.
+*.md
+*.mdx
+
+# Generated
+package-lock.json
+build/
+.react-router/
