@@ -8,6 +8,7 @@
     "format": "prettier --write . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "format:check": "prettier --check . --ignore-path .gitignore --ignore-path .prettierignore --ignore-path .git/info/exclude",
     "lint": "react-router typegen && eslint .",
+    "test": "vitest run",
     "typecheck": "react-router typegen && tsc"
   },
   "engines": {
