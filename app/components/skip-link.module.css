@@ -1,0 +1,16 @@
+/* Off-screen until focused, then shown at the top left. Allows sighted keyboard
+   users to see where focus is. */
+.skipLink {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  padding: 0.5rem 1rem;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  transform: translateY(-200%);
+}
+
+.skipLink:focus {
+  transform: none;
+}

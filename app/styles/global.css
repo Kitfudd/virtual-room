@@ -1,4 +1,4 @@
-/* Each color is declared once with its light and dark values (ADR 0008). */
+/* Each color is declared once with its light and dark values */
 :root {
   color-scheme: light dark;
 
@@ -7,7 +7,7 @@
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* The theme toggles (S5, R14) override the system setting through data-theme on <html>. */
+/* Theme toggles override the system setting through data-theme on <html> */
 :root[data-theme="light"] {
   color-scheme: light;
 }
@@ -28,4 +28,10 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.5;
+}
+
+/* Skip link focuses <main> so the next Tab starts inside it, and
+   <main> shouldn't have a focus ring (not interactable) */
+main:focus {
+  outline: none;
 }

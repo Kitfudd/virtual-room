@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/root";
 import "./styles/global.css";
+import { SkipLink } from "./components/skip-link";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -24,7 +25,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {children}
+        <SkipLink />
+        <main id="main" tabIndex={-1}>
+          {children}
+        </main>
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -53,7 +57,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main>
+    <>
       <h1>{message}</h1>
       <p>{details}</p>
       {stack && (
@@ -61,6 +65,6 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
           <code>{stack}</code>
         </pre>
       )}
-    </main>
+    </>
   );
 }

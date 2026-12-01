@@ -13,9 +13,9 @@ export function meta(): Route.MetaDescriptors {
 
 export default function Home() {
   return (
-    <main>
+    <>
       <h1>Kitfud</h1>
       <p>This site is currently under construction.</p>
-    </main>
+    </>
   );
 }
