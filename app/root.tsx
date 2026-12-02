@@ -1,5 +1,5 @@
 import {
-  isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
@@ -41,25 +41,18 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
-  let stack: string | undefined;
+  // Only shows stack in development
+  const stack =
+    import.meta.env.DEV && error instanceof Error ? error.stack : undefined;
 
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
-    details =
-      error.status === 404
-        ? "The requested page could not be found."
-        : error.statusText || details;
-  } else if (import.meta.env.DEV && error && error instanceof Error) {
-    details = error.message;
-    stack = error.stack;
-  }
-
+  // Single generic message for all errors
   return (
     <>
-      <h1>{message}</h1>
-      <p>{details}</p>
+      <h1>Something went wrong</h1>
+      <p>
+        This page couldn't be shown. Try reloading it, or go back to the{" "}
+        <Link to="/">home page</Link>.
+      </p>
       {stack && (
         <pre>
           <code>{stack}</code>
