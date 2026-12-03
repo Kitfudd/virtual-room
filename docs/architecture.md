@@ -70,7 +70,11 @@ flowchart TD
 | `/about` | `routes/about.tsx` | `pages` | — |
 | `/lab`, `/lab/:slug` | `routes/lab*.tsx` | `lab` | Per-demo canvas, lazy-loaded on the demo page only |
 | `/log` | `routes/log.tsx` | `log` | — |
-| `*` | `routes/not-found.tsx` | — | — (prerendered as the 404 page) |
+| `*` | `routes/not-found.tsx` | — | — (built as `404.html`) |
+
+- The root `Layout` puts every route, including the error and not-found pages, in the same shell: a skip link, the header with the main navigation, and `<main id="main">`. `/room` isn't in the navigation, and instead, home links to it until the v1.0 implementation.
+- Every path without a parameter is prerendered to `build/client/<path>/index.html`. The not-found route is prerendered at `/404`, then `buildEnd` in `react-router.config.ts` moves it to `build/client/404.html`, which the host serves for unknown URLs. Content paths will join the prerender list once the content pipeline is implemented.
+- An unknown slug such as `/projects/missing` gets `404.html` from the host, but the browser matches `/projects/:slug`, not `*`. Each dynamic route has to show the not-found page for unknown slugs itself.
 
 ## Room canvas at runtime
 
@@ -184,6 +188,8 @@ CI runs each of the below tests on every pull request.
 | Assets | Budget validator | Names, UV maps, triangles, texture sizes and file size against the [budgets](art/asset-guidelines.md#budgets) | When the asset job builds |
 | Performance | Lighthouse CI | Content-page JavaScript under 120 KB, LCP and the mobile score from the [requirements](product/requirements.md#non-functional-requirements) | Every PR, from Phase 2 |
 
-- Playwright tests the prerendered production build: `npm run test:e2e` builds, then serves `build/client` with `vite preview`, never the dev server.
+- Playwright tests the prerendered production build: `npm run test:e2e` builds the application and serves `build/client` with `vite preview`, rather than the development server.
+- A plugin in `vite.config.ts` aligns Vite's preview behavior with the production host. With this implementation, `/projects` resolves to `projects/index.html`, while unknown paths serve `404.html` with an HTTP 404 status. Without the plugin, plain `vite preview` would serve the home page for these requests. The plugin should be updated whenever the production hosting configuration changes.
 - The smoke test visits every path in `e2e/routes.ts` in both color schemes, so a new route only needs adding there.
+- The navigation tests follow every main-navigation link with JavaScript on and off, and check every route for horizontal scrolling at 320 px.
 - Vitest has its own `vitest.config.ts` without the React Router plugin.
