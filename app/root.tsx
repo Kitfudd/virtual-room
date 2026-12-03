@@ -10,6 +10,7 @@ import {
 import type { Route } from "./+types/root";
 import "./styles/global.css";
 import { SkipLink } from "./components/skip-link";
+import { SiteHeader } from "./components/site-header";
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
@@ -26,6 +27,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <SkipLink />
+        <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
         </main>
