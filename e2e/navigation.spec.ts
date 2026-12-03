@@ -49,7 +49,7 @@ test.describe("skip link", () => {
     // Off-screen until focused
     await expect(skipLink).not.toBeInViewport();
 
-    // First tab on the page lands on it and makes it to appear
+    // First tab on the page lands on it and makes it appear
     await page.keyboard.press("Tab");
     await expect(skipLink).toBeFocused();
     await expect(skipLink).toBeInViewport();
