@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import {
   Link,
   Links,
@@ -5,18 +6,25 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useMatch,
 } from "react-router";
 
 import type { Route } from "./+types/root";
 import "./styles/global.css";
 import { SkipLink } from "./components/skip-link";
 import { SiteHeader } from "./components/site-header";
+import { RoomStage } from "./components/room-stage";
+
+// Its own chunk downloaded only when room shown
+const RoomCanvas = lazy(() => import("./scene/room-canvas"));
 
 export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  const isRoom = useMatch("/room") !== null;
+
   return (
     <html lang="en">
       <head>
@@ -30,6 +38,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <SiteHeader />
         <main id="main" tabIndex={-1}>
           {children}
+          {isRoom && (
+            <RoomStage>
+              <RoomCanvas />
+            </RoomStage>
+          )}
         </main>
         <ScrollRestoration />
         <Scripts />

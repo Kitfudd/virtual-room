@@ -14,7 +14,7 @@ export default function Room() {
   return (
     <>
       <h1>Room</h1>
-      <p>The 3D room is on its way. This page is a temporary placeholder.</p>
+      <p>A first test of the 3D room viewed through an isometric camera.</p>
     </>
   );
 }

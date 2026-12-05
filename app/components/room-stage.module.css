@@ -1,0 +1,11 @@
+/* The loading message and the canvas share one fixed height */
+.stage {
+  block-size: clamp(16rem, 60vh, 40rem);
+  margin-block-start: 1rem;
+  border: 1px solid var(--color-border);
+}
+
+.message {
+  margin: 0;
+  padding: 1rem;
+}
