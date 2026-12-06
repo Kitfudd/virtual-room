@@ -42,3 +42,42 @@ test.describe("scene chunk", () => {
     expect(await threeHasRun(page)).toBe(true);
   });
 });
+
+test.describe("when the room can't be shown", () => {
+  // Shows the message instead of the canvas, and the rest of the page still works
+  async function expectFallback(page: import("@playwright/test").Page) {
+    await page.goto("/room");
+
+    await expect(
+      page.getByText("The 3D room couldn't be shown here."),
+    ).toBeVisible();
+    await expect(page.getByRole("img", { name: /cube/i })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Room");
+
+    await page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: "Projects" })
+      .click();
+    await expect(page).toHaveURL("/projects");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Projects",
+    );
+  }
+
+  test("without WebGL, a message replaces the canvas", async ({ page }) => {
+    // Script that runs before the page's own scripts to prevent canvas from getting drawing context, as in a browser without WebGL
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+
+    await expectFallback(page);
+  });
+
+  test("if the scene fails to load, a message replaces the canvas", async ({
+    page,
+  }) => {
+    await page.route(sceneChunk, (route) => route.abort());
+
+    await expectFallback(page);
+  });
+});
