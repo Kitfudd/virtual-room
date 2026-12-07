@@ -45,7 +45,7 @@ Interactables carry custom properties (Object Properties › Custom Properties),
 - **Transforms:** apply rotation and scale (Ctrl+A) before export, so every object exports with scale 1 and no rotation baked into its parent.
 - **Pivots (origins):** at the base center for furniture, and at the point something rotates around for moving parts (clock hands at the clock's center, the journal page at its hinge, the chair seat at its swivel).
 - **Normals:** consistent and facing outward (Mesh › Normals › Recalculate Outside). Turn on Face Orientation in the viewport overlays to check: outward faces show blue.
-- **Camera:** `CAM_iso`, orthographic, rotated 45° around Z and tilted about 35° down, the same values the site uses ([camera framing](room-and-interactables.md#camera-framing)).
+- **Camera:** `CAM_iso`, orthographic, rotated 45 degrees around Z and tilted down by atan(1/√2) ≈ 35.264 degrees ([camera framing](room-and-interactables.md#camera-framing)). Blender measures a camera's tilt from looking straight down, so its rotation is X 54.736° (90° − 35.264°), Y 0°, Z 45°, and it sits along the (1, −1, 1) direction from the room's center, for example at (10, −10, 10).
 
 ## Geometry
 

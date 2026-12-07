@@ -9,7 +9,7 @@ import {
 const toDegrees = (radians: number) => (radians * 180) / Math.PI;
 
 describe("isometric camera", () => {
-  it("turns 45° around the vertical axis and tilts down about 35.264°", () => {
+  it("turns 45 degrees around the vertical axis and tilts down about 35.264 degrees", () => {
     expect(toDegrees(isometricYaw)).toBeCloseTo(45, 10);
     expect(toDegrees(isometricPitch)).toBeCloseTo(35.264, 3);
   });

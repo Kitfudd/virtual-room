@@ -1,6 +1,6 @@
 # Development plan
 
-**Last revised:** 2026-11-27 (living document).
+**Last revised:** 2026-12-07 (living document).
 
 ## Tech stack and architecture
 
@@ -59,7 +59,7 @@ The pipeline runs one way from Blender to the browser and is scripted from the s
 
 1. **Reference:** the room is measured and photographed from the chosen isometric angle; a moodboard of stylized rooms is collected in PureRef. Both stay private in `art/reference/`.
 2. **Greybox:** walls and furniture blocked out at real-world scale (1 unit = 1 m) with simple primitives. The camera is locked in first.
-3. **Camera:** an orthographic camera, rotated 45 degree around the vertical axis and about 35 degrees down, close to true isometric. The same values are used in Blender and three.js, so bakes and runtime line up. Framing is detailed in [Room and interactables](../art/room-and-interactables.md#camera-framing).
+3. **Camera:** an orthographic, true isometric camera, with the same values in Blender and three.js so bakes and runtime line up. The exact angles and the framing are in [Room and interactables](../art/room-and-interactables.md#camera-framing).
 4. **Modelling:** final meshes, with bevels kept for silhouette edges only. Faces the camera can never see are deleted; the cutaway room draws two walls.
 5. **UVs:** one consistent texel density, trim sheets for repeated surfaces, and a separate non-overlapping UV channel for lightmaps.
 6. **Texturing and materials:** a small palette with hand-painted textures for the stylized look (see [Art direction](../art/art-direction.md)), kept to a few atlases so draw calls stay low.
