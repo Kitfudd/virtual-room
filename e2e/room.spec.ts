@@ -81,3 +81,61 @@ test.describe("when the room can't be shown", () => {
     await expectFallback(page);
   });
 });
+
+test.describe("the cube", () => {
+  // The canvas once the scene has loaded and drawn its first frames
+  async function openRoom(page: import("@playwright/test").Page) {
+    await page.goto("/room", { waitUntil: "networkidle" });
+    const canvas = page.getByRole("img", { name: /cube/i });
+    await expect(canvas).toBeVisible();
+    return canvas;
+  }
+
+  // Whether the canvas looks different a moment later
+  async function canvasChanges(
+    page: import("@playwright/test").Page,
+    canvas: import("@playwright/test").Locator,
+  ) {
+    const before = await canvas.screenshot();
+    await page.waitForTimeout(300);
+    const after = await canvas.screenshot();
+    return !before.equals(after);
+  }
+
+  test("rotates", async ({ page }) => {
+    const canvas = await openRoom(page);
+
+    expect(await canvasChanges(page, canvas)).toBe(true);
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+
+    test("stays still", async ({ page }) => {
+      const canvas = await openRoom(page);
+
+      expect(await canvasChanges(page, canvas)).toBe(false);
+    });
+  });
+});
+
+test.describe("on a 3x screen", () => {
+  test.use({ deviceScaleFactor: 3 });
+
+  test("the canvas renders at most 2 device pixels per CSS pixel", async ({
+    page,
+  }) => {
+    await page.goto("/room");
+
+    // The drawing buffer's width over the canvas's width on the page
+    await expect
+      .poll(() =>
+        page
+          .locator("canvas")
+          .evaluate(
+            (canvas: HTMLCanvasElement) => canvas.width / canvas.clientWidth,
+          ),
+      )
+      .toBeCloseTo(2, 1);
+  });
+});
