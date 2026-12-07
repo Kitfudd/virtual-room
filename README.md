@@ -2,7 +2,7 @@
 
 This project is a personal website presented as an interactive, isometric 3D model of my room. You can interact with the various objects scattered about the room to access different parts of my portfolio. Every page is also viewable through a traditional flat 2D site.
 
-> **Status:** Phase 0 (Discovery & Setup). The app is scaffolded, and next are the routes, room canvas, and CI.
+> **Status:** Phase 0 (Discovery & Setup). The app has its routes, the 2D navigation, and a first test of the room canvas on `/room`, and next is CI.
 
 ## Stack
 

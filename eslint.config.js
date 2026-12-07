@@ -43,8 +43,8 @@ export default defineConfig([
     languageOptions: { globals: globals.node },
   },
 
-  // Only app/scene/ and app/shaders/ may import three.js or React Three Fiber,
-  // so three.js stays out of the content pages' bundles (docs/architecture.md).
+  // Only app/scene/ and app/shaders/ may load three.js or React Three Fiber
+  // Other code reaches those folders only through React.lazy so three.js stays out of the content pages' bundles
   {
     ignores: ["app/scene/**", "app/shaders/**"],
     rules: {
@@ -57,7 +57,23 @@ export default defineConfig([
               message:
                 "Only app/scene/ and app/shaders/ may import three.js or React Three Fiber; reach them through React.lazy.",
             },
+            {
+              // A relative or ~/ path into a scene/ or shaders/ folder
+              regex: "^(?:~|\\.{1,2})/(?:.+/)?(?:scene|shaders)(?:/|$)",
+              message:
+                "Load app/scene/ and app/shaders/ only through React.lazy(() => import(...)), never with a static import.",
+            },
           ],
+        },
+      ],
+      // no-restricted-imports doesn't see import() expressions
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "ImportExpression[source.value=/^(?:three(?:\\/|$)|@react-three\\/)/]",
+          message:
+            "Only app/scene/ and app/shaders/ may import three.js or React Three Fiber, including with import().",
         },
       ],
     },

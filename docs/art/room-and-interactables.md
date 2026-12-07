@@ -1,6 +1,6 @@
 # Room and interactables
 
-**Last revised:** 2026-11-15. Paired with the [sitemap](../ux/sitemap-and-flows.md), this document is enough to greybox the room in Blender and stub every route.
+**Last revised:** 2026-12-07. Paired with the [sitemap](../ux/sitemap-and-flows.md), this document is enough to greybox the room in Blender and stub every route.
 
 ## Room inventory
 
@@ -15,7 +15,7 @@
 
 ## Camera framing
 
-- **Projection:** orthographic, rotated 45 degrees around the vertical axis and looking down at about 35 degrees, close to true isometric. The same values are used in Blender and three.js so bakes and runtime line up.
+- **Projection:** orthographic and true isometric, rotated 45 degrees around the vertical axis and tilted down by atan(1/√2) ≈ 35.264 degrees such that all axes appear the same length. The same values are used in Blender and three.js so bakes and runtime line up. The Blender settings are in the [asset guidelines](asset-guidelines.md#scene-setup), and the site computes the camera in `app/scene/isometric-camera.ts`.
 - **Cutaway:** only the two back walls are drawn. They're cut at one height, with the wall thickness showing as a light cap along the top, and the floor is a slab with visible thickness.
 - **Presentation:** the room floats on a flat background color with a soft cast shadow, and the whole room fits in frame with some margin.
 - **Layout:** anything on the two front walls is cut away, so the window, closet, light switch, pictures, calendar and clock sit on the two back walls or stand free. The model's layout differs from the real room wherever the camera needs it to.

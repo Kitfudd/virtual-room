@@ -55,7 +55,10 @@ flowchart TD
 - Only `scene/` and `shaders/` import `three` or `@react-three/*` to keep three.js out of every content page's bundle (under 120 KB of JS) and to keep renderer code in one place for the WebGPU port ([ADR 0004](adr/0004-webgl-first-webgpu-later.md)).
 - `scene/` and `shaders/` are only reached through `React.lazy`.
 - `content/`, `store/` and `shaders/` import nothing else from `app/` so that they can remain independently testable.
-- ESLint enforces the first rule with `no-restricted-imports`, type-only imports included. It doesn't catch a dynamic `import("three")`.
+- ESLint enforces the first two rules outside `scene/` and `shaders/`:
+  - `no-restricted-imports` rejects static imports of `three`, `three/*` and `@react-three/*`, and of any relative or `~/` path into a `scene/` or `shaders/` folder. Type-only imports are included.
+  - `no-restricted-syntax` rejects a dynamic `import()` of `three` or `@react-three/*`.
+  - `React.lazy(() => import("./scene/..."))` passes, because `no-restricted-imports` only checks static imports.
 
 ## Routes
 
@@ -97,6 +100,14 @@ stateDiagram-v2
 - An error boundary wraps the canvas that falls back to the 2D home in case of an error, and it never breaks a content page.
 - While a camera move or animation runs, the canvas renders every frame. Otherwise, it renders on demand.
 - Every interactable has a matching hidden DOM button, kept in sync with the scene, for keyboard and screen-reader users.
+
+Until the paused state is added, the canvas mounts on `/room` only and unmounts on every other route:
+
+- The root `Layout` matches `/room` with `useMatch` and renders `RoomStage` (`components/room-stage.tsx`) after the route's content. The stage is a fixed-size box that's prerendered empty, so the page doesn't move while the canvas loads.
+- The stage renders the canvas only after hydration, through `React.lazy` and `Suspense`. The scene chunk (three.js and R3F) downloads then, and prerendering never runs scene code.
+- An error boundary in the stage replaces the canvas with a short message when the chunk fails to load or WebGL is unavailable; the page and the nav keep working.
+- The canvas caps the pixel ratio at 2 and renders on demand under `prefers-reduced-motion`.
+- Under `npm run dev`, a leva panel loads through `import.meta.env.DEV` and a dynamic `import()`. Production builds contain none of it.
 
 ## State
 
@@ -191,5 +202,8 @@ CI runs each of the below tests on every pull request.
 - Playwright tests the prerendered production build: `npm run test:e2e` builds the application and serves `build/client` with `vite preview`, rather than the development server.
 - A plugin in `vite.config.ts` aligns Vite's preview behavior with the production host. With this implementation, `/projects` resolves to `projects/index.html`, while unknown paths serve `404.html` with an HTTP 404 status. Without the plugin, plain `vite preview` would serve the home page for these requests. The plugin should be updated whenever the production hosting configuration changes.
 - The smoke test visits every path in `e2e/routes.ts` in both color schemes, so a new route only needs adding there.
+- `e2e/room.spec.ts` checks that only `/room` downloads the scene chunk, the fallback message without WebGL and when the chunk fails to load, the cube's motion with and without reduced motion, and the pixel-ratio cap.
+- `e2e/build-output.spec.ts` reads `build/client` after the build and fails if leva's code reaches production.
+- WebGL in headless Chromium relies on the machine's GPU or on software rendering. CI runners have no GPU, so the CI job may need a launch flag for software WebGL.
 - The navigation tests follow every main-navigation link with JavaScript on and off, and check every route for horizontal scrolling at 320 px.
 - Vitest has its own `vitest.config.ts` without the React Router plugin.
