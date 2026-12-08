@@ -1,6 +1,6 @@
 # Requirements and scope
 
-**Last revised:** 2026-11-15, version 1.0. Derived from the [product brief](brief.md).
+**Last revised:** 2026-12-08, version 1.1. Derived from the [product brief](brief.md).
 
 ## Releases
 
@@ -105,7 +105,7 @@ IDs group the features: **R** room, **C** content, **S** site-wide, **P** pipeli
 | Desktop support | Latest two versions of Chrome, Edge, Firefox, and Safari: full room and all pages |
 | Phone support | Latest two versions of Safari on iOS and Chrome on Android: every content page fully usable; the room loads only on capable devices with a clean fallback otherwise |
 | Room performance | 60 fps on the reference laptop (integrated GPU); under 100 draw calls; scene download under 3 MB target, 6 MB limit |
-| Page performance | LCP under 2.5s on throttled mobile; content pages under 120 KB of JS gzipped and never load three.js; mobile Lighthouse 90+ |
+| Page performance | LCP under 2.5s on throttled mobile; content pages under 150 KB of JS gzipped and never load three.js; mobile Lighthouse 90+ |
 | Accessibility | WCAG 2.2 AA on content pages; every interactable reachable by keyboard; `prefers-reduced-motion` disables camera sway, camera moves and particles, and turns the timelapse into a short crossfade; the custom cursor keeps a clear hotspot |
 | Privacy | EXIF and GPS stripped from photos; a privacy pass on the room model; analytics without cookies; only chosen contact details shown |
 | SEO and sharing | Every route pre-rendered with its own title, description and Open Graph image; sitemap and RSS |

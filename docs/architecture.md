@@ -52,7 +52,7 @@ flowchart TD
     scene --> content
 ```
 
-- Only `scene/` and `shaders/` import `three` or `@react-three/*` to keep three.js out of every content page's bundle (under 120 KB of JS) and to keep renderer code in one place for the WebGPU port ([ADR 0004](adr/0004-webgl-first-webgpu-later.md)).
+- Only `scene/` and `shaders/` import `three` or `@react-three/*` to keep three.js out of every content page's bundle (under 150 KB of JS) and to keep renderer code in one place for the WebGPU port ([ADR 0004](adr/0004-webgl-first-webgpu-later.md)).
 - `scene/` and `shaders/` are only reached through `React.lazy`.
 - `content/`, `store/` and `shaders/` import nothing else from `app/` so that they can remain independently testable.
 - ESLint enforces the first two rules outside `scene/` and `shaders/`:
@@ -197,7 +197,7 @@ CI runs each of the below tests on every pull request.
 | Accessibility | axe in Playwright | WCAG 2.2 AA on every content page, in light and dark mode | Every PR |
 | Visual regression | Playwright screenshots | The canvas at fixed camera states, modes and weather; content pages in both themes | Every PR, from Phase 1 |
 | Assets | Budget validator | Names, UV maps, triangles, texture sizes and file size against the [budgets](art/asset-guidelines.md#budgets) | When the asset job builds |
-| Performance | Lighthouse CI | Content-page JavaScript under 120 KB, LCP and the mobile score from the [requirements](product/requirements.md#non-functional-requirements) | Every PR, from Phase 2 |
+| Performance | Lighthouse CI | Content-page JavaScript under 150 KB, LCP and the mobile score from the [requirements](product/requirements.md#non-functional-requirements) | Every PR, from Phase 2 |
 
 - Playwright tests the prerendered production build: `npm run test:e2e` builds the application and serves `build/client` with `vite preview`, rather than the development server.
 - A plugin in `vite.config.ts` aligns Vite's preview behavior with the production host. With this implementation, `/projects` resolves to `projects/index.html`, while unknown paths serve `404.html` with an HTTP 404 status. Without the plugin, plain `vite preview` would serve the home page for these requests. The plugin should be updated whenever the production hosting configuration changes.
