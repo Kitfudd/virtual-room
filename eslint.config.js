@@ -9,6 +9,7 @@ export default defineConfig([
   globalIgnores([
     "build/",
     ".react-router/",
+    ".wrangler/",
     "public/models/",
     "coverage/",
     "playwright-report/",
