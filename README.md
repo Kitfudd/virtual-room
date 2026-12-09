@@ -2,7 +2,7 @@
 
 This project is a personal website presented as an interactive, isometric 3D model of my room. You can interact with the various objects scattered about the room to access different parts of my portfolio. Every page is also viewable through a traditional flat 2D site.
 
-> **Status:** Phase 0 (Discovery & Setup). The app has its routes, the 2D navigation, and a first test of the room canvas on `/room`, and next is CI.
+> **Status:** Phase 0 (Discovery & Setup). The app now has routes, 2D navigation, a first test of the room canvas on `/room`, and a CI pipeline that runs every check on each pull request. The next items to be implemented are deploys and previews.
 
 ## Stack
 
@@ -37,6 +37,7 @@ npm ci                            # installs based on package-lock.json specific
 npx playwright install chromium   # one time: the browser for end-to-end tests
 npm run dev                       # development server at http://localhost:5173
 npm run build                     # build and prerender to build/client
+npm run size                      # after a build shows gzipped JS of / and the scene chunk
 ```
 
 Checks to run before opening a pull request:
@@ -49,6 +50,8 @@ npm test               # Vitest unit tests
 npm run test:e2e       # builds, then runs Playwright against build/client
 ```
 
+CI runs the same checks on every pull request (see [`CONTRIBUTING.md`](CONTRIBUTING.md#continuous-integration)).
+
 ## Repository layout
 
 The layout below is the target. Missing folders will be created as development progresses.
@@ -58,7 +61,7 @@ app/            React Router app with routes, components, scene, shaders, etc.
 content/        MDX content: projects, devlog, photos, lab, log, etc.
 public/         Static files
 art/            Blender and texture sources (Git LFS)
-tools/          Blender Python add-on and asset-pipeline scripts
+tools/          Blender Python add-on, asset-pipeline scripts, and the JS size report
 docs/           Product, UX, art and planning documents, ADRs
 ```
 

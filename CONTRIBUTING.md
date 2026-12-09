@@ -31,6 +31,12 @@ Commit messages will follow [Conventional Commits](https://www.conventionalcommi
 
 Examples: `feat(room): open /projects from the monitor`, `art(bookshelf): bake daylight lightmap`, `docs: add ADR 0007 hosting`.
 
+## Continuous integration
+
+Every pull request and push to `main` runs the CI workflow. Its six jobs (`lint`, `format`, `typecheck`, `unit`, `build` and `e2e`) are all required checks in the `main` ruleset, which also requires the branch to be up to date with `main` before it merges. What each job runs is in the [architecture](docs/architecture.md#build-and-deployment) document, and the same npm scripts run locally as listed in the [README](README.md#getting-started).
+
+A job's ID is its check name, so renaming a job means updating the ruleset in the same pull request.
+
 ## Planning and sprints
 
 Work is tracked on a GitHub Project board. The workflow automatically adds issues in this repository to the board.
@@ -50,7 +56,7 @@ Work is tracked on a GitHub Project board. The workflow automatically adds issue
 **Checklist for the Done status:**
 
 1. Merged into `main` through a squash-merged PR that links the issue
-2. CI checks pass (once they exist) including performance budgets
+2. All required CI checks pass, and the change stays within the performance budgets
 3. Deployed to the preview and checked there
 4. Docs updated where behavior or decisions changed
 
