@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import type { Mesh } from "three";
 
 import type { Route } from "./+types/home";
 
