@@ -79,8 +79,8 @@ for (const javaScriptEnabled of [true, false]) {
       test(`${link.name} leads to its page and is marked current`, async ({
         page,
       }) => {
-        // /room isn't in the nav, so no link starts out current
-        await page.goto("/room", { waitUntil: "networkidle" });
+        // The not-found page has the nav but no current link, and never loads the 3D scene
+        await page.goto("/does-not-exist", { waitUntil: "networkidle" });
         const nav = page.getByRole("navigation", { name: "Main" });
         const navLink = nav.getByRole("link", { name: link.name, exact: true });
 
