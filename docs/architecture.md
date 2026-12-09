@@ -185,7 +185,7 @@ flowchart LR
 
 The dashed parts are planned (previews/production deploys next, asset job in Phase 1).
 
-- `.github/workflows/ci.yml` runs on every pull and push request to `main`. A new push to a pull request cancels its earlier run, and runs on `main` always finish.
+- `.github/workflows/ci.yml` runs on every pull request and push to `main`. A new push to a pull request cancels its earlier run, and runs on `main` always finish.
 - Every job runs on `ubuntu-24.04`, sets up Node from `.node-version` with npm's download cache, and installs with `npm ci`. The four checks and `build` run in parallel - only `e2e` waits for `build`.
 
 | Job | Runs | Output |
@@ -210,7 +210,7 @@ CI runs each of the below tests on every pull request.
 | Layer | Tool | What it covers | Runs |
 | --- | --- | --- | --- |
 | Unit | Vitest | Pure logic: content schemas and the loader, store actions, camera math, the GPU tier choice, mapping `INT_` names to routes | Every PR, next to the code as `*.test.ts` |
-| End-to-end | Playwright | Every route loads with no console errors; the visitor journeys below; keyboard navigation of interactables; the 2D fallback when WebGL is unavailable | Every PR in Chromium; Every PR in Chromium; Firefox and WebKit on `main` (planned) |
+| End-to-end | Playwright | Every route loads with no console errors; the visitor journeys below; keyboard navigation of interactables; the 2D fallback when WebGL is unavailable | Every PR in Chromium; Firefox and WebKit on `main` (planned) |
 | Accessibility | axe in Playwright | WCAG 2.2 AA on every content page, in light and dark mode | Every PR |
 | Visual regression | Playwright screenshots | The canvas at fixed camera states, modes and weather; content pages in both themes | Every PR, from Phase 1 |
 | Assets | Budget validator | Names, UV maps, triangles, texture sizes and file size against the [budgets](art/asset-guidelines.md#budgets) | When the asset job builds |
