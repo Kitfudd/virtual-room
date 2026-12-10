@@ -6,9 +6,11 @@ test.describe("not-found page", () => {
   test.describe("without JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 
-    // Only the server's HTML is visible, so this checks build/client/404.html
-    test("is served for unknown paths", async ({ page }) => {
-      await page.goto(unknownPath);
+    // Only the server's HTML is visible, so this checks build/client/404.html and the status code sent with it
+    test("is served with a 404 status for unknown paths", async ({ page }) => {
+      const response = await page.goto(unknownPath);
+
+      expect(response?.status()).toBe(404);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(
         "Page not found",
       );
