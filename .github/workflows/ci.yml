@@ -135,6 +135,9 @@ jobs:
       github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -165,3 +168,14 @@ jobs:
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "**Preview:** $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Post the Preview URL on the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_URL: ${{ steps.deploy.outputs.url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment "$PR_NUMBER" --edit-last --create-if-none --body "**Preview:** $PREVIEW_URL
+
+          Latest commit: $HEAD_SHA. The Preview updates on every push and is deleted when the pull request closes."
