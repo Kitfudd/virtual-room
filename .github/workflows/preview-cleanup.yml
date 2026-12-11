@@ -1,0 +1,49 @@
+name: Preview cleanup
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  # Deletes the PR's worker preview when the PR is merged or closed
+  delete-preview:
+    # The same PRs the preview job in ci.yml deploys for
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # Shared with the preview job so closing cancels in-progress preview deploy
+    concurrency:
+      group: preview-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Delete the Preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if output=$(npx wrangler preview delete --name "pr-$PR_NUMBER" --skip-confirmation 2>&1); then
+            echo "$output"
+            exit 0
+          fi
+          echo "$output"
+          # Error 10025: no Preview by that name, e.g. the PR closed before its checks passed
+          if grep -qF "[code: 10025]" <<< "$output"; then
+            echo "::notice::pr-$PR_NUMBER had no Preview to delete"
+            exit 0
+          fi
+          exit 1
