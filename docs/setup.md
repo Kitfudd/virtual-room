@@ -116,7 +116,7 @@ The project's `.vscode/extensions.json` makes VS Code prompt for these extension
 | Service | Setup |
 | --- | --- |
 | GitHub (`Kitfudd`) | Two-factor sign-in with a passkey; *Keep my email addresses private* and *Block command line pushes that expose my email* both on |
-| Cloudflare | Account with two-factor sign-in and the `kitfud.workers.dev` subdomain. CI uses an API token with Workers Scripts with permissions set to "Edit and Account Settings: Read" and "Workers Routes: Edit", stored as the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets |
+| Cloudflare | Account with two-factor sign-in and the `kitfud.workers.dev` subdomain. CI uses an API token with three permissions (Workers Scripts: Edit and Account Settings: Read on this account, and Workers Routes: Edit on all zones), stored as the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets |
 | Domain | `kitfud.com`, registered through Cloudflare Registrar (at-cost pricing, WHOIS privacy, Cloudflare nameservers), auto-renew on |
 | Email | `hello@kitfud.com` through Cloudflare Email Routing: free and receive-only; replying *as* this address needs a separate service, deferred |
 
