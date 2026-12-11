@@ -37,6 +37,8 @@ Every pull request and push to `main` runs the CI workflow. Its six jobs (`lint`
 
 A job's ID is its check name, so renaming a job means updating the ruleset in the same pull request.
 
+Once all six checks pass, a pull request from this repository gets a Worker Preview. A comment containing a link to the preview is posted to the PR (updated on every push) and closing or merging the PR deletes the Preview. Merging into `main` deploys to production. This preview and deployment behavior are described in greater detail in the [architecture](docs/architecture.md#hosting) document.
+
 ## Planning and sprints
 
 Work is tracked on a GitHub Project board. The workflow automatically adds issues in this repository to the board.
@@ -57,7 +59,7 @@ Work is tracked on a GitHub Project board. The workflow automatically adds issue
 
 1. Merged into `main` through a squash-merged PR that links the issue
 2. All required CI checks pass, and the change stays within the performance budgets
-3. Deployed to the preview and checked there
+3. The pull request's Preview link from the PR comment has been confirmed, and it is deployed to production upon merging
 4. Docs updated where behavior or decisions changed
 
 ## Releases

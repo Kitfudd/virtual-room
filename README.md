@@ -2,7 +2,7 @@
 
 This project is a personal website presented as an interactive, isometric 3D model of my room. You can interact with the various objects scattered about the room to access different parts of my portfolio. Every page is also viewable through a traditional flat 2D site.
 
-> **Status:** Phase 0 (Discovery & Setup). The app now has routes, 2D navigation, a first test of the room canvas on `/room`, and a CI pipeline that runs every check on each pull request. The next items to be implemented are deploys and previews.
+> **Status:** Phase 0 (Discovery & Setup). The app now has routes, 2D navigation, a first test of the room canvas on `/room`, a CI pipeline that runs every check on each pull request, a Preview of every pull request, and a production deploy upon merge. The next item to be implemented is the website domain.
 
 ## Stack
 
@@ -16,7 +16,7 @@ This project is a personal website presented as an interactive, isometric 3D mod
 | Content | MDX with Zod-validated frontmatter |
 | Art pipeline | Blender 5.2 LTS → scripted glTF export → gltf-transform (meshopt, KTX2) |
 | Tooling | Node 26 LTS, npm, ESLint, Prettier, Vitest, Playwright, GitHub Actions |
-| Hosting | Cloudflare |
+| Hosting | Cloudflare Workers static assets deployed with Wrangler |
 | Styling | CSS Modules and CSS custom properties |
 
 ## Documentation
@@ -38,6 +38,7 @@ npx playwright install chromium   # one time: the browser for end-to-end tests
 npm run dev                       # development server at http://localhost:5173
 npm run build                     # build and prerender to build/client
 npm run size                      # after a build shows gzipped JS of / and the scene chunk
+npx wrangler dev                  # after a build, serves build/client in the same way Cloudflare does
 ```
 
 Checks to run before opening a pull request:
