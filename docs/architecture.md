@@ -173,20 +173,25 @@ The stages (greybox to validation) are in the [development plan](plan/developmen
 
 ```mermaid
 flowchart LR
-    pr(["Pull request<br/>or push to main"]) --> ci
-    subgraph ci["CI workflow: required checks"]
-        checks["lint, format,<br/>typecheck, unit"]
-        build["build"] -- "build/client" --> e2e["e2e"]
+    event(["Pull request<br/>or push to main"]) --> checks
+    subgraph ci["CI workflow"]
+        subgraph checks["Required checks"]
+            static["lint, format,<br/>typecheck, unit"]
+            build["build"] -- "build-client" --> e2e["e2e"]
+        end
+        checks -- "PR from this repository" --> preview["preview:<br/>wrangler preview"]
+        checks -- "push to main" --> deploy["deploy:<br/>wrangler deploy"]
     end
     assets["Asset job"] -.-> build
-    ci -. "PR" .-> preview["Worker Preview,<br/>URL posted to the PR"]
-    ci -. "main" .-> deploy["wrangler deploy:<br/>production"]
+    preview --> pv["Worker Preview<br/>pr-N-kitfud.kitfud.workers.dev,<br/>linked in a PR comment"]
+    deploy --> prod["Production<br/>kitfud.kitfud.workers.dev"]
+    closed(["PR closed or merged"]) --> cleanup["Preview cleanup workflow:<br/>wrangler preview delete"]
+    cleanup -- "deletes" --> pv
 ```
 
-The dashed parts are planned (previews/production deploys next, asset job in Phase 1).
-
 - `.github/workflows/ci.yml` runs on every pull request and push to `main`. A new push to a pull request cancels its earlier run, and runs on `main` always finish.
-- Every job runs on `ubuntu-24.04`, sets up Node from `.node-version` with npm's download cache, and installs with `npm ci`. The four checks and `build` run in parallel - only `e2e` waits for `build`.
+- Every job runs on `ubuntu-24.04`, sets up Node from `.node-version` with npm's download cache, and installs with `npm ci`. The four checks and `build` run in parallel, `e2e` waits for `build`, and `preview` and `deploy` wait for all six.
+- The dashed asset job is planned for Phase 1.
 
 | Job | Runs | Output |
 | --- | --- | --- |
@@ -196,12 +201,26 @@ The dashed parts are planned (previews/production deploys next, asset job in Pha
 | `unit` | `npm test` | — |
 | `build` | `npm run build`, then `npm run size` | `build/client` as the `build-client` artifact (7 days); the gzipped JS of `/` and of the scene chunk in the job summary, reported but not enforced |
 | `e2e` | `npx playwright test` in Chromium against the downloaded `build-client` | On failure, `playwright-report/` and `test-results/` as the `playwright-report` artifact (14 days) |
+| `preview` | `npx wrangler preview --name pr-<number>` on the `build-client` artifact | The Preview URL in the job summary and in a comment on the pull request |
+| `deploy` | Pushes to `main`: `npx wrangler deploy` on the `build-client` artifact in the `production` environment | Production at `https://kitfud.kitfud.workers.dev` |
 
-- All six jobs are required checks in the `main` ruleset, which also requires branches to be up to date with `main`, so production is only ever reached through a green pipeline ([ADR 0007](adr/0007-cloudflare-workers-hosting.md)).
+- The six check jobs are required checks in the `main` ruleset, which also requires branches to be up to date with `main`, so production is only ever reached through a green pipeline ([ADR 0007](adr/0007-cloudflare-workers-hosting.md)). `preview` and `deploy` are not required checks.
 - The workflow has no path filters: a required check whose workflow is skipped never reports, and would block the pull request.
-- The `GITHUB_TOKEN` can only read repository contents, every action is pinned to a full commit SHA with its version in a comment, checkout doesn't keep credentials, and every job has a timeout.
-- Preview builds add a `noindex` robots tag so public preview URLs stay out of search results.
-- Secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`) are only available to workflows from this repository, not to forks.
+- The `GITHUB_TOKEN` can only read repository contents, except in `preview`, which may also write pull request comments. Every action is pinned to a full commit SHA with its version in a comment, checkout doesn't keep credentials, and every job has a timeout.
+
+### Hosting
+
+- `wrangler.jsonc` serves `build/client` as Workers static assets, with no Worker script:
+  - `html_handling: "drop-trailing-slash"`: `/projects` serves `projects/index.html`, and `/projects/` and `/projects/index.html` redirect to it.
+  - `not_found_handling: "404-page"`: paths that match no file get `404.html` with status 404.
+- Wrangler is pinned exactly in `package.json` and run with `npx wrangler`. `npx wrangler dev` serves `build/client` locally with the same routing.
+- The `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets are passed only to the steps that call Wrangler. Pull requests from forks and Dependabot don't receive them, so they get the checks but no Preview.
+- **Previews:**
+  - Each pull request from this repository gets a Preview named `pr-<number>` at `https://pr-<number>-kitfud.kitfud.workers.dev` once all six checks pass. A comment from `github-actions[bot]` on the pull request links to it and is updated on every push.
+  - Closing or merging the pull request deletes the Preview (`.github/workflows/preview-cleanup.yml`). The cleanup shares a concurrency group with `preview` and cancels a deploy still in progress, and `preview` skips the deploy if the pull request has already closed.
+  - Cloudflare adds `X-Robots-Tag: noindex` to `workers.dev` Preview URLs, so Previews stay out of search results without a separate build.
+  - Known limitation: Previews ignore `not_found_handling`, so unknown paths return status 404 with a plain `Not found` body instead of `404.html` (production isn't affected).
+- **Production:** every push to `main` deploys after all six checks, through the `production` environment, which only `main` may deploy to. Its concurrency group never cancels a deploy in progress. Earlier versions stay in the Cloudflare dashboard for rollback.
 
 ## Testing
 
@@ -217,7 +236,7 @@ CI runs each of the below tests on every pull request.
 | Performance | Lighthouse CI | Content-page JavaScript under 150 KB, LCP and the mobile score from the [requirements](product/requirements.md#non-functional-requirements) | Every PR, from Phase 2 |
 
 - Playwright tests the prerendered production build, never the development server. Locally, `npm run test:e2e` builds the application and serves `build/client` with `vite preview`; in CI, the `e2e` job runs `npx playwright test` against the `build` job's artifact instead of building again.
-- A plugin in `vite.config.ts` aligns Vite's preview behavior with the production host. With this implementation, `/projects` resolves to `projects/index.html`, while unknown paths serve `404.html` with an HTTP 404 status. Without the plugin, plain `vite preview` would serve the home page for these requests. The plugin should be updated whenever the production hosting configuration changes.
+- A plugin in `vite.config.ts` aligns Vite's preview with the production host for the URLs the tests use. With this implementation, `/projects` resolves to `projects/index.html`, while unknown paths serve `404.html` with status 404 (`e2e/not-found.spec.ts` asserts both). It doesn't copy everything the host does: `/projects/` and `/projects/index.html` return 200 instead of redirecting to `/projects`, and unknown paths that end in `/` or have a file extension get the home page with status 200 instead of `404.html`. Update the plugin whenever the hosting configuration changes; `npx wrangler dev` shows the host's behavior to compare against.
 - The smoke test visits every path in `e2e/routes.ts` in both color schemes, so a new route only needs adding there.
 - `e2e/room.spec.ts` checks that only `/room` downloads the scene chunk, the fallback message without WebGL and when the chunk fails to load, the cube's motion with and without reduced motion, and the pixel-ratio cap.
 - `e2e/build-output.spec.ts` reads `build/client` after the build and fails if leva's code reaches production.

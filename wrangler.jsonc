@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "kitfud",
+  "compatibility_date": "2026-12-07",
+  // With no main script running code per request, the Worker serves build/client as static assets
+  "assets": {
+    "directory": "./build/client",
+    // "/projects" serves projects/index.html, and  "/projects/" and "/projects/index.html" redirect to it
+    "html_handling": "drop-trailing-slash",
+    // Paths that match no file lead to 404.html with a 404 status
+    "not_found_handling": "404-page",
+  },
+  // Production at <name>.<subdomain>.workers.dev, Previews at <preview>-<name>.<subdomain>.workers.dev
+  "workers_dev": true,
+  "preview_urls": true,
+  // Required for `wrangler preview`; Previews use the top-level assets settings
+  "previews": {},
+  "send_metrics": false,
+}
