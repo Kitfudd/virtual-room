@@ -202,7 +202,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: https://kitfud.kitfud.workers.dev
+      url: https://kitfud.com
     # Waits for any other deploys currently in progress to finish, instead of cancelling them
     concurrency:
       group: production

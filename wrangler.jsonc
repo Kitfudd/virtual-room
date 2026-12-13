@@ -10,7 +10,9 @@
     // Paths that match no file lead to 404.html with a 404 status
     "not_found_handling": "404-page",
   },
-  // Production at <name>.<subdomain>.workers.dev, Previews at <preview>-<name>.<subdomain>.workers.dev
+  // Production at kitfud.com (deploying creates DNS record and certificate)
+  "routes": [{ "pattern": "kitfud.com", "custom_domain": true }],
+  // Production also at <name>.<subdomain>.workers.dev, Previews at <preview>-<name>.<subdomain>.workers.dev
   "workers_dev": true,
   "preview_urls": true,
   // Required for `wrangler preview`; Previews use the top-level assets settings

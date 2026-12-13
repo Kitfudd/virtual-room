@@ -116,9 +116,22 @@ The project's `.vscode/extensions.json` makes VS Code prompt for these extension
 | Service | Setup |
 | --- | --- |
 | GitHub (`Kitfudd`) | Two-factor sign-in with a passkey; *Keep my email addresses private* and *Block command line pushes that expose my email* both on |
-| Cloudflare | Account with two-factor sign-in and the `kitfud.workers.dev` subdomain. CI uses an API token with three permissions (Workers Scripts: Edit and Account Settings: Read on this account, and Workers Routes: Edit on all zones), stored as the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets |
+| Cloudflare | Account with two-factor sign-in and the `kitfud.workers.dev` subdomain. CI's API token and the settings kept only in the dashboard are listed in [Cloudflare dashboard settings](#cloudflare-dashboard-settings) |
 | Domain | `kitfud.com`, registered through Cloudflare Registrar (at-cost pricing, WHOIS privacy, Cloudflare nameservers), auto-renew on |
 | Email | `hello@kitfud.com` through Cloudflare Email Routing: free and receive-only; replying *as* this address needs a separate service, deferred |
+
+## Cloudflare dashboard settings
+
+These hosting settings exist only in the Cloudflare dashboard, not in the repository. Everything else is in `wrangler.jsonc`.
+
+| Setting | Where | Value |
+| --- | --- | --- |
+| CI API token | My Profile → API Tokens | Workers Scripts: Write and Account Settings: Read on the `kitfud` Worker, and Workers Routes: Write on the `kitfud.com` zone. Stored as the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets |
+| Apex DNS record | kitfud.com → DNS → Records | Created and managed by the Custom Domain in `wrangler.jsonc`; never edited by hand |
+| `www` DNS record | kitfud.com → DNS → Records | Proxied `A` record from `www` to `192.0.2.0`: a placeholder that only lets requests reach the redirect rule |
+| www redirect | kitfud.com → Rules → Redirect Rules | "Redirect from WWW to root" template: 301 to `https://kitfud.com`, keeping the path and query string |
+| HTTPS | kitfud.com → SSL/TLS → Edge Certificates | Always Use HTTPS on |
+| Email Routing | kitfud.com → Email → Email Routing | Forwards `hello@kitfud.com` to the owner's inbox. Manages its own records: MX to `route1`–`route3.mx.cloudflare.net`, SPF `TXT` on the apex and DKIM `TXT` at `cf2024-1._domainkey` |
 
 ## Verify
 
