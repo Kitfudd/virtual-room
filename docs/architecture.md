@@ -184,7 +184,7 @@ flowchart LR
     end
     assets["Asset job"] -.-> build
     preview --> pv["Worker Preview<br/>pr-N-kitfud.kitfud.workers.dev,<br/>linked in a PR comment"]
-    deploy --> prod["Production<br/>kitfud.kitfud.workers.dev"]
+    deploy --> prod["Production<br/>kitfud.com"]
     closed(["PR closed or merged"]) --> cleanup["Preview cleanup workflow:<br/>wrangler preview delete"]
     cleanup -- "deletes" --> pv
 ```
@@ -202,7 +202,7 @@ flowchart LR
 | `build` | `npm run build`, then `npm run size` | `build/client` as the `build-client` artifact (7 days); the gzipped JS of `/` and of the scene chunk in the job summary, reported but not enforced |
 | `e2e` | `npx playwright test` in Chromium against the downloaded `build-client` | On failure, `playwright-report/` and `test-results/` as the `playwright-report` artifact (14 days) |
 | `preview` | `npx wrangler preview --name pr-<number>` on the `build-client` artifact | The Preview URL in the job summary and in a comment on the pull request |
-| `deploy` | Pushes to `main`: `npx wrangler deploy` on the `build-client` artifact in the `production` environment | Production at `https://kitfud.kitfud.workers.dev` |
+| `deploy` | Pushes to `main`: `npx wrangler deploy` on the `build-client` artifact in the `production` environment | Production at `https://kitfud.com` |
 
 - The six check jobs are required checks in the `main` ruleset, which also requires branches to be up to date with `main`, so production is only ever reached through a green pipeline ([ADR 0007](adr/0007-cloudflare-workers-hosting.md)). `preview` and `deploy` are not required checks.
 - The workflow has no path filters: a required check whose workflow is skipped never reports, and would block the pull request.
@@ -215,6 +215,7 @@ flowchart LR
   - `not_found_handling: "404-page"`: paths that match no file get `404.html` with status 404.
 - Wrangler is pinned exactly in `package.json` and run with `npx wrangler`. `npx wrangler dev` serves `build/client` locally with the same routing.
 - The `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets are passed only to the steps that call Wrangler. Pull requests from forks and Dependabot don't receive them, so they get the checks but no Preview.
+- **Domain:** production is served at `https://kitfud.com`, attached to the Worker as a Custom Domain by `routes` in `wrangler.jsonc`. Deploying creates its DNS record and certificate. `www.kitfud.com` and plain HTTP redirect to it at Cloudflare's edge, through the settings in [Cloudflare dashboard settings](setup.md#cloudflare-dashboard-settings). The Worker's `workers.dev` URL, `https://kitfud.kitfud.workers.dev`, still serves production too.
 - **Previews:**
   - Each pull request from this repository gets a Preview named `pr-<number>` at `https://pr-<number>-kitfud.kitfud.workers.dev` once all six checks pass. A comment from `github-actions[bot]` on the pull request links to it and is updated on every push.
   - Closing or merging the pull request deletes the Preview (`.github/workflows/preview-cleanup.yml`). The cleanup shares a concurrency group with `preview` and cancels a deploy still in progress, and `preview` skips the deploy if the pull request has already closed.
