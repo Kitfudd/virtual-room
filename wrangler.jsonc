@@ -12,8 +12,9 @@
   },
   // Production at kitfud.com (deploying creates DNS record and certificate)
   "routes": [{ "pattern": "kitfud.com", "custom_domain": true }],
-  // Production also at <name>.<subdomain>.workers.dev, Previews at <preview>-<name>.<subdomain>.workers.dev
-  "workers_dev": true,
+  // Production only at kitfud.com, so the site has a single public address
+  "workers_dev": false,
+  // Previews stay at <preview>-<name>.<subdomain>.workers.dev with workers_dev off
   "preview_urls": true,
   // Required for `wrangler preview`; Previews use the top-level assets settings
   "previews": {},
