@@ -1,0 +1,63 @@
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+      timezone: Etc/UTC
+    labels: [chore]
+    # Commit format "ci(deps): bump ..."
+    commit-message:
+      prefix: ci(deps)
+    # Groups every action in one pull request including majors
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "10:00"
+      timezone: Etc/UTC
+    labels: [chore]
+    # Package range's minimum moves up to the new version, while exact pins are preserved
+    versioning-strategy: increase
+    # Commit format "chore(deps): bump ..."
+    commit-message:
+      prefix: chore(deps)
+    ignore:
+      # Only update Typescript patches, like ~6.0.x in package.json
+      - dependency-name: typescript
+        update-types:
+          - "version-update:semver-minor"
+          - "version-update:semver-major"
+      # The types follow the Node major in .node-version
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    # A dependency joins the first group it matches (no match means its own PR)
+    groups:
+      react-and-3d:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+          - three
+          - "@types/three"
+          - "@react-three/*"
+      # @react-router/dev needs a matching react-router
+      react-router:
+        patterns: [react-router, "@react-router/*"]
+      dev-dependencies:
+        dependency-type: development
+        update-types: [minor, patch]
+        # Keep Wrangler updates in separate PRs because merging deploys it to production
+        exclude-patterns: [wrangler]
+      runtime-dependencies:
+        dependency-type: production
+        update-types: [minor, patch]
