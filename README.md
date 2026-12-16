@@ -2,7 +2,7 @@
 
 This project is a personal website presented as an interactive, isometric 3D model of my room. You can interact with the various objects scattered about the room to access different parts of my portfolio. Every page is also viewable through a traditional flat 2D site.
 
-> **Status:** Phase 0 (Discovery & Setup). The app is live at https://kitfud.com with routes, 2D navigation, a first test of the room canvas on `/room`, a CI pipeline that runs every check on each pull request, a Preview of every pull request, and a production deploy upon merge. The next item to be implemented is automated dependency updates.
+> **Status:** Phase 0 (Discovery & Setup). The app is live at https://kitfud.com with routes, 2D navigation, a first test of the room canvas on `/room`, a CI pipeline that runs every check on each pull request, a Preview of every pull request, a production deploy upon merge, and weekly dependency updates through Dependabot. The next item to be implemented is the v0.0.1 release with a generated changelog.
 
 ## Stack
 
@@ -15,7 +15,7 @@ This project is a personal website presented as an interactive, isometric 3D mod
 | State and animation | Zustand, GSAP |
 | Content | MDX with Zod-validated frontmatter |
 | Art pipeline | Blender 5.2 LTS → scripted glTF export → gltf-transform (meshopt, KTX2) |
-| Tooling | Node 26 LTS, npm, ESLint, Prettier, Vitest, Playwright, GitHub Actions |
+| Tooling | Node 26 LTS, npm, ESLint, Prettier, Vitest, Playwright, GitHub Actions, Dependabot |
 | Hosting | Cloudflare Workers static assets deployed with Wrangler |
 | Styling | CSS Modules and CSS custom properties |
 

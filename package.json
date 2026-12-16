@@ -53,5 +53,9 @@
     "stats-gl": {
       "three": "$three"
     }
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "workerd": true
   }
 }

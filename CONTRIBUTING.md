@@ -13,7 +13,7 @@ This is a personal project with one developer. Bug reports are welcome as [GitHu
 | `fix/` | Bug fixes | `fix/camera-clamp` |
 | `art/` | Models, textures, etc. | `art/bookshelf` |
 | `docs/` | Documentation only | `docs/adr-0007-hosting` |
-| `chore/` | Tooling, dependencies, CI, config | `chore/renovate-config` |
+| `chore/` | Tooling, dependencies, CI, config | `chore/dependabot-config` |
 
 ## Commits
 
@@ -38,6 +38,25 @@ Every pull request and push to `main` runs the CI workflow. Its six jobs (`lint`
 A job's ID is its check name, so renaming a job means updating the ruleset in the same pull request.
 
 Once all six checks pass, a pull request from this repository gets a Worker Preview. A comment containing a link to the preview is posted to the PR (updated on every push) and closing or merging the PR deletes the Preview. Merging into `main` deploys to production. This preview and deployment behavior are described in greater detail in the [architecture](docs/architecture.md#hosting) document.
+
+## Dependency updates
+
+Dependabot opens weekly pull requests for npm packages and GitHub Actions, which are split into groups as set in [`.github/dependabot.yml`](.github/dependabot.yml). The six checks run on these pull requests, but no Preview is generated since Dependabot pull requests do not receive the repository secrets.
+
+- Most pull requests are merged once the checks are green, one at a time. When one falls behind `main`, comment `@dependabot rebase` on it instead of updating the branch manually, so Dependabot keeps managing it.
+- The `react-and-3d` group also needs a look at `/room` on a real GPU before merging, since CI renders it in software and there's no Preview:
+
+  ```powershell
+  gh pr checkout <number>
+  npm ci
+  npm run build
+  npm run preview   # then open http://localhost:4173/room
+  ```
+
+  The room should look and behave as before, with no new errors or warnings in the console.
+
+- Wrangler updates arrive alone, because merging one deploys production with the new version. After merging, watch the `deploy` job and https://kitfud.com, then the Preview of the next pull request, since the Dependabot pull request ran neither.
+- Install scripts run only for the packages listed under `allowScripts` in `package.json`. If npm warns about a new one, read its script, then approve it with `npm install-scripts approve --no-allow-scripts-pin <name>`.
 
 ## Planning and sprints
 
