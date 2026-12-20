@@ -39,7 +39,7 @@ updates:
       # The types follow the Node major in .node-version
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-    # A dependency joins the first group it matches (no match means its own PR)
+    # Dependency matching several groups joins most specific one, priority exact name > dependency-type > wildcard (no match means its own PR)
     groups:
       react-and-3d:
         patterns:
@@ -56,8 +56,10 @@ updates:
       dev-dependencies:
         dependency-type: development
         update-types: [minor, patch]
-        # Keep Wrangler updates in separate PRs because merging deploys it to production
-        exclude-patterns: [wrangler]
+        # Wrangler updates in separate PRs because merging deploys it to production, and wildcards above would lose packages to this group
+        exclude-patterns: [wrangler, "@react-router/*", "@react-three/*"]
       runtime-dependencies:
         dependency-type: production
         update-types: [minor, patch]
+        # The wildcards above would otherwise lose their packages to this group
+        exclude-patterns: ["@react-router/*", "@react-three/*"]
